@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Una rosa para ti</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(circle at 50% 45%,#551027,#12020a 70%);color:#fff5f7;font-family:'Playfair Display',Georgia,serif;text-align:center}
+canvas{display:block;touch-action:none}
+#w,#h{position:fixed;left:0;right:0;pointer-events:none}
+#h{pointer-events:auto;cursor:pointer}
+#w{bottom:9%;font-size:3.4rem;text-shadow:0 0 24px #ff3d77,0 2px 8px #000}
+#h{top:5%;font-size:1.15rem;padding:0 16px}
+#w small{display:block;font-size:1.2rem;padding:4px 20px 0}
+</style>
+</head>
+<body>
+<div id="h">Toca sus pétalos · toca aquí para repetir</div>
+<div id="w" aria-live="polite">Para ti</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const pares=[["Linda", "Eres linda por fuera y por tu forma de ser."], ["Sonrisa", "Tu sonrisa me alegra el día."], ["Ojos", "Tus ojos son magníficos."], ["Única", "No conozco a nadie como tú."], ["Divertida", "Contigo me río de verdad."], ["Feliz", "Me haces muy feliz."], ["Magia", "Haces especial cualquier momento."], ["Ternura", "Tu forma de ser me llena de ternura."], ["Alegría", "Tu alegría se me contagia."], ["Rarita", "Me encantan hasta tus rarezas."], ["Estrella", "Eres mi estrella vampiro, única en el cielo."], ["Bonita", "Qué bonito es coincidir contigo."], ["Calma", "Contigo me siento en paz."], ["Mirada", "Tu mirada me deja sin palabras."], ["Risa", "Tu risa es de mis sonidos favoritos."], ["Especial", "Para mí eres muy especial."], ["Dulce", "Tienes una dulzura que se nota."], ["Brillas", "Brillas sin siquiera intentarlo."], ["Encanto", "Tienes un encanto muy tuyo."], ["Luz", "Pones luz en mis días grises."], ["Cariño", "Te tengo un cariño enorme."], ["Admiración", "Admiro la persona que eres."], ["Suerte", "Qué suerte la mía de conocerte."], ["Gracias", "Gracias por hacerme tan feliz."], ["Auténtica", "Me gusta que seas tú, sin filtros."], ["Pienso en ti", "Pienso en ti más de lo que imaginas."], ["Contigo", "Contigo lo simple se vuelve bonito."], ["Te quiero", "Te quiero, así tal como eres."]];
+const palabras=pares.map(q=>q[0]);
+const frase='tu linda sonrisa · tus ojos magníficos · me haces muy feliz · única como una estrella vampiro · ';
+function textura(base,claro,palabra){
+const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
+const gr=x.createLinearGradient(0,0,0,512);gr.addColorStop(0,claro);gr.addColorStop(1,base);x.fillStyle=gr;x.fillRect(0,0,512,512);
+x.font='13px Georgia';x.fillStyle='rgba(255,220,230,.55)';
+for(let i=0;i<34;i++)x.fillText(frase.repeat(3),-((i*97)%360),i*15+10);
+if(palabra){x.font='bold 70px Georgia';x.textAlign='center';x.shadowColor='#300';x.shadowBlur=8;x.fillStyle='#fff';x.fillText(palabra,256,150,300)}
+x.shadowBlur=0;x.strokeStyle='rgba(255,170,195,.8)';x.lineWidth=14;x.strokeRect(0,-4,512,540);
+const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100),flor=new THREE.Group();scene.add(flor);
+scene.add(new THREE.HemisphereLight(0xffffff,0x551122,.85));const sol=new THREE.DirectionalLight(0xffffff,.55);sol.position.set(2,5,4);scene.add(sol);
+function malla(f,tex){const geo=new THREE.PlaneGeometry(1,1,24,24),p=geo.attributes.position;
+for(let i=0;i<p.count;i++){const v=f(p.getX(i)*2,p.getY(i)+.5);p.setXYZ(i,v[0],v[1],v[2])}
+geo.computeVertexNormals();return new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:tex,side:THREE.DoubleSide}))}
+const petalos=[],N=34;
+for(let i=0;i<N;i++){
+const t=i/(N-1),a0=i*2.39996,rad=.22+t*1.35,alto=1.55-t*.55,span=2.6-t*1.1,abre=t*t*.75;
+const m=malla((u,v)=>{
+const vv=v*(1-.25*u*u*u*u),a=a0+u*span/2*Math.sin(.35+v*1.9);
+const r=rad*Math.pow(Math.sin(vv*1.45),.7)+abre*Math.pow(vv,4)+u*.06;
+return[r*Math.sin(a),alto*Math.pow(vv,1.25)-abre*Math.pow(vv,5)*1.1+t*.05,r*Math.cos(a)]},
+textura(t<.35?'#4d0316':'#6b0620',t<.35?'#b00f3a':'#d81f52',i>5?palabras[(i-6)%palabras.length]:''));
+m.userData.p=palabras[i%palabras.length];if(i>5)m.userData.p=palabras[(i-6)%palabras.length];
+flor.add(m);petalos.push(m)}
+const verde=textura('#0f3d22','#2f8f55','');
+const curva=new THREE.CatmullRomCurve3([[0,.1,0],[.12,-1,0],[-.05,-2,0],[0,-3,0]].map(q=>new THREE.Vector3(...q)));
+flor.add(new THREE.Mesh(new THREE.TubeGeometry(curva,40,.08,10),new THREE.MeshLambertMaterial({color:0x2c6e42})));
+[[0,-.1,1.9,.45],[2.5,-.1,1.7,.45],[4.4,-.1,1.8,.45],[1,-1.5,1.6,.55],[4,-2,1.5,.55]].forEach(([a,y,l,w])=>{
+const m=malla((u,v)=>[u*w*Math.sin(Math.PI*Math.pow(v,.8)),y+v*.35-v*v*.6+u*u*.15,v*l],verde);m.rotation.y=a;flor.add(m)});
+function size(){R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
+const d=Math.max(7,4.2/(.63*cam.aspect));cam.position.set(0,d*.5,d*.87);cam.lookAt(0,-.1,0)}
+addEventListener('resize',size);size();
+const ray=new THREE.Raycaster(),W=document.getElementById('w');let x0=null,movido=0,giro=0;
+const el=R.domElement;
+el.onpointerdown=e=>{x0=e.clientX;movido=0;el.setPointerCapture(e.pointerId)};
+el.onpointermove=e=>{if(x0===null)return;const d=e.clientX-x0;giro+=d/120;movido+=Math.abs(d);x0=e.clientX};
+el.onpointerup=e=>{x0=null;if(movido>8)return;ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam);
+const h=ray.intersectObjects(petalos)[0];if(h){W.textContent=h.object.userData.p;const sm=document.createElement('small');sm.textContent=pares[palabras.indexOf(h.object.userData.p)][1];W.appendChild(sm);W.animate([{transform:'scale(.5)',opacity:0},{transform:'scale(1)',opacity:1}],450)}};
+el.onpointercancel=()=>x0=null;
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const piezas=[...flor.children.filter(o=>!petalos.includes(o)),...petalos];
+piezas.forEach((o,i)=>o.userData.d=.5+i*.22);
+const fin=.5+piezas.length*.22+1.4;
+const mari=new THREE.Group(),alas=[];scene.add(mari);
+function ala(lado){const s=new THREE.Shape();s.moveTo(0,0);s.bezierCurveTo(.1,.55,.65,.55,.5,.15);s.bezierCurveTo(.45,0,.2,0,.05,-.02);s.bezierCurveTo(.55,-.1,.4,-.5,0,-.08);
+const g=new THREE.Group(),m=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0xffc4f0,side:THREE.DoubleSide,transparent:true,opacity:.92}));
+m.rotation.x=-Math.PI/2;m.scale.x=lado;g.add(m);mari.add(g);alas.push(g)}
+ala(1);ala(-1);
+const cuerpo=new THREE.Mesh(new THREE.CylinderGeometry(.035,.02,.45,8),new THREE.MeshBasicMaterial({color:0x5a1c4a}));cuerpo.rotation.x=Math.PI/2;mari.add(cuerpo);
+const NS=160,pos=new Float32Array(NS*3).fill(99),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+scene.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffe6a8,size:.06,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false})));
+let ini=performance.now(),s=0,antes=new THREE.Vector3();
+document.getElementById('h').onclick=()=>{ini=performance.now();W.textContent='Para ti'};
+(function loop(){
+const t=quieto?fin+1:(performance.now()-ini)/1000;
+if(x0===null)giro+=.004;flor.rotation.y=giro;flor.position.y=.35;
+piezas.forEach((o,i)=>{const p=Math.max(0,Math.min(1,(t-o.userData.d)/1.4)),f=Math.pow(1-p,3);
+o.visible=p>0;o.scale.setScalar(1-f*.9);o.position.set(Math.sin(i*2.4)*2.5*f,(1.5+Math.cos(i)*1.5)*f,Math.cos(i*2.4)*2.5*f);
+if(petalos.includes(o))o.rotation.y=f*4});
+const a=t*1.6,r=t<fin?1.9:1.7;antes.copy(mari.position);
+mari.position.set(Math.sin(a)*r,1.5+Math.sin(t*2.3)*.35,Math.cos(a)*r);
+mari.lookAt(mari.position.clone().multiplyScalar(2).sub(antes));
+const bat=Math.sin(t*16)*.9;alas[0].rotation.z=bat;alas[1].rotation.z=-bat;
+for(let k=0;k<2;k++){s=(s+1)%NS;pos.set([mari.position.x+(Math.random()-.5)*.3,mari.position.y+(Math.random()-.5)*.3,mari.position.z+(Math.random()-.5)*.3],s*3)}
+for(let k=1;k<pos.length;k+=3)pos[k]-=.004;
+sg.attributes.position.needsUpdate=true;sg.computeBoundingSphere();
+R.render(scene,cam);requestAnimationFrame(loop)})();
+</script>
+</body>
+</html>
